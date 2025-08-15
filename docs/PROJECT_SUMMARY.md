@@ -5,29 +5,36 @@
 ```
 dean miller/
 ├── README.md                              # Main documentation
-├── telemetry_analyzer.py                  # Main analysis engine
-├── process_receiver_data.py               # Data concatenation
-├── filter_valid_data.py                   # Data filtering  
+├── unified_telemetry_analyzer.py          # NEW: All-in-one interactive analyzer
+├── telemetry_analyzer.py                  # Main analysis engine (used by unified)
+├── process_receiver_data.py               # Data concatenation (manual mode)
+├── filter_valid_data.py                   # Data filtering (manual mode)
 ├── verify_antenna_data.py                 # Antenna validation
 ├── telemetry_analyzer_original_backup.py  # Original version
 ├── docs/                                   # Documentation folder
-│   ├── QUICK_START_GUIDE.md              # 3-step guide
+│   ├── QUICK_START_GUIDE.md              # Interactive & manual guides
 │   ├── TECHNICAL_DOCUMENTATION.md        # Developer reference
 │   ├── PROJECT_DOCUMENTATION.md          # Original specs
-│   └── PROJECT_SUMMARY.md                # This file
+│   ├── PROJECT_SUMMARY.md                # This file
+│   └── UNIFIED_INGESTION_DESIGN.md       # New unified system design
 ├── reports/                                # Generated reports
-│   ├── Rx3_analysis_report.html
-│   ├── Rx10_analysis_report.html
+│   ├── <receiver>_analysis_report.html
+│   ├── <receiver>_diagnostics.html       # NEW: Voltage/temp graphs
+│   ├── project_config.json               # NEW: Project configuration
 │   └── [CSV files]
-├── Rx3/                                    # Rx3 raw data
-│   └── [AR*.csv files]
-└── Rx10/                                   # Rx10 raw data
-    └── [AR*.csv files]
+└── your_project/                          # NEW: Flexible structure
+    ├── <any_receiver_name>/               # Any folder name works!
+    │   ├── ARES/                          # Telemetry data
+    │   ├── ORI/                           # Original data (optional)
+    │   └── DIAG/                          # Diagnostics (optional)
+    └── <another_receiver>/
+        └── [same structure]
 ```
 
 ### Core Analysis Scripts ✅
 | File | Purpose | Lines |
 |------|---------|-------|
+| `unified_telemetry_analyzer.py` | **NEW**: Interactive all-in-one analyzer | ~654 |
 | `telemetry_analyzer.py` | Main analysis engine with visualizations | ~900 |
 | `process_receiver_data.py` | Concatenates daily CSV files | ~120 |
 | `filter_valid_data.py` | Filters invalid data rows | ~80 |
@@ -41,10 +48,11 @@ dean miller/
 | File | Location | Description |
 |------|----------|-------------|
 | `README.md` | Root | Complete system documentation |
-| `QUICK_START_GUIDE.md` | docs/ | 3-step quick reference |
+| `QUICK_START_GUIDE.md` | docs/ | Interactive & manual workflow guides |
 | `TECHNICAL_DOCUMENTATION.md` | docs/ | Developer reference |
 | `PROJECT_DOCUMENTATION.md` | docs/ | Original specifications |
 | `PROJECT_SUMMARY.md` | docs/ | This file |
+| `UNIFIED_INGESTION_DESIGN.md` | docs/ | Unified analyzer architecture |
 
 ### Backup Files 💾
 | File | Description |
@@ -53,7 +61,22 @@ dean miller/
 
 ## 📊 Data Files
 
-### Input Data (Raw)
+### Input Data Structure (NEW: Flexible Format)
+```
+your_project/                              # Any project name
+├── Station_A/                             # Any receiver name (not just Rx*)
+│   ├── ARES/                             # Telemetry data
+│   │   └── AR*.csv files
+│   ├── ORI/                              # Original data (optional)
+│   │   └── *.csv files
+│   └── DIAG/                             # Diagnostics (optional)
+│       ├── voltage.csv
+│       └── temperature.csv
+└── North_Tower/                          # Another receiver
+    └── [same structure]
+```
+
+### Legacy Data Structure (Still Supported)
 ```
 Rx3/
 ├── AR250721.csv through AR250813.csv (24 files)
@@ -105,6 +128,22 @@ Rx10/
 
 ## 🚀 Quick Start
 
+### Option A: NEW Unified Analyzer (Recommended)
+```bash
+# 1. Install dependencies
+pip install pandas numpy plotly
+
+# 2. Run the interactive analyzer
+python unified_telemetry_analyzer.py
+
+# 3. Follow the interactive menu
+# - Select "Analyze new data export"
+# - Point to your project folder
+# - Auto-discovers all receivers
+# - Generates all reports automatically
+```
+
+### Option B: Manual 3-Step Process
 ```bash
 # 1. Install dependencies
 pip install pandas numpy plotly
@@ -158,6 +197,9 @@ python telemetry_analyzer.py
 
 The system is now:
 - **Clean**: Only production files remain
+- **Interactive**: New unified analyzer with menu-driven workflow
+- **Flexible**: Accepts any receiver folder names
+- **Enhanced**: Supports ARES/ORI/DIAG data types
 - **Documented**: Complete user and technical docs
 - **Tested**: Verified with real data
 - **Efficient**: Optimized performance
@@ -173,8 +215,9 @@ The system is now:
 
 ---
 
-**Status**: ✅ PRODUCTION READY
-**Last Cleaned**: August 15, 2025
-**Total Production Files**: 14 (excluding data)
-**Total Documentation**: 5 comprehensive guides
+**Status**: ✅ PRODUCTION READY WITH UNIFIED ANALYZER
+**Last Updated**: August 15, 2025
+**Total Production Files**: 15 (including unified analyzer)
+**Total Documentation**: 6 comprehensive guides
+**Key Features**: Interactive CLI, flexible receiver naming, DIAG support
 **Disk Space (Clean)**: ~25 MB (excluding raw data)

@@ -1,7 +1,7 @@
 # VHF Telemetry Data Analysis System
 
 ## Overview
-A comprehensive Python-based analysis system for processing and visualizing VHF telemetry data from fish tracking receivers. This system processes daily CSV files from multiple receivers, filters valid data, and generates detailed HTML reports with interactive visualizations.
+A comprehensive Python-based analysis system for processing and visualizing VHF telemetry data from fish tracking receivers. The system features a new **unified interactive analyzer** that combines all processing steps and supports multiple data types (ARES telemetry, ORI original data, and DIAG diagnostics). It processes daily CSV files from multiple receivers, filters valid data, and generates detailed HTML reports with interactive visualizations including voltage and temperature monitoring.
 
 ## Purpose
 This system was developed to:
@@ -36,7 +36,8 @@ pip install pandas numpy plotly
 ```
 dean miller/
 ├── README.md                      # This file
-├── telemetry_analyzer.py          # Main analysis tool
+├── unified_telemetry_analyzer.py  # NEW: All-in-one interactive analyzer
+├── telemetry_analyzer.py          # Main analysis tool (used by unified)
 ├── process_receiver_data.py       # Step 1: Concatenate daily files
 ├── filter_valid_data.py          # Step 2: Filter valid data
 ├── verify_antenna_data.py        # Utility: Verify antenna distribution
@@ -59,7 +60,37 @@ dean miller/
 
 ## Usage
 
-### Step 1: Concatenate Daily CSV Files
+### Option A: Unified Interactive Analyzer (Recommended)
+The new unified analyzer combines all processing steps and supports ARES/ORI/DIAG data:
+
+```bash
+python unified_telemetry_analyzer.py
+```
+
+Features:
+- Interactive menu-driven interface
+- Auto-discovery of receivers and data types
+- Supports new folder structure (Rx*/ARES/, Rx*/DIAG/, etc.)
+- Processes voltage and temperature diagnostics
+- Handles both relative and absolute paths
+- Generates all reports in one session
+
+Expected folder structure:
+```
+your_project/
+├── <receiver_name>/      # Any folder name (e.g., Rx3, Station_A, Tower_5)
+│   ├── ARES/            # Telemetry CSV files
+│   ├── ORI/             # Original data (optional)
+│   └── DIAG/            # Diagnostics (voltage.csv, temperature.csv)
+└── <another_receiver>/   # Another receiver with any name
+    └── [same structure]
+```
+
+**Note:** Receiver folders can have ANY name - the system identifies them by the presence of ARES/, ORI/, or DIAG/ subfolders.
+
+### Option B: Manual 3-Step Process (Original method)
+
+#### Step 1: Concatenate Daily CSV Files
 Combines all daily CSV files for each receiver in chronological order.
 
 ```bash

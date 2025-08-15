@@ -1,11 +1,46 @@
 # Quick Start Guide - VHF Telemetry Analysis
 
-## 🚀 3-Step Process
+## 🚀 NEW: Unified Interactive Analyzer (Recommended)
 
 ### Prerequisites
 ```bash
 pip install pandas numpy plotly
 ```
+
+### One Command Does Everything!
+```bash
+python unified_telemetry_analyzer.py
+```
+
+The interactive menu will guide you through:
+1. **Project Setup** - Create or select a data folder
+2. **Auto-Discovery** - Finds all receivers (any folder with ARES/ORI/DIAG)
+3. **Data Processing** - Handles telemetry, diagnostics, and original data
+4. **Report Generation** - Creates comprehensive HTML reports with all visualizations
+
+### New Features:
+- ✅ **Interactive CLI** - No more manual 3-step process
+- ✅ **Flexible Naming** - Receivers can have ANY folder name
+- ✅ **DIAG Support** - Voltage and temperature monitoring graphs
+- ✅ **Path Intelligence** - Handles relative and absolute paths
+- ✅ **Auto-Discovery** - Finds all valid receiver folders automatically
+
+### Expected Structure:
+```
+your_project/
+├── Station_A/           # Any name works!
+│   ├── ARES/           # Telemetry data
+│   ├── ORI/            # Original data (optional)
+│   └── DIAG/           # Diagnostics (optional)
+│       ├── voltage.csv
+│       └── temperature.csv
+└── North_Tower/        # Another receiver
+    └── [same structure]
+```
+
+---
+
+## 📝 Alternative: Manual 3-Step Process (Original Method)
 
 ### Step 1: Combine Daily Files
 ```bash
@@ -33,21 +68,13 @@ python telemetry_analyzer.py
 3. **Hourly Pattern** - 24-hour activity cycle
 4. **Signal Quality** - Power & SNR distributions
 5. **Top Tags** - Most detected transmitters
+6. **NEW: Diagnostics** - Voltage and temperature monitoring (unified analyzer only)
 
 ### CSV Exports:
 - Summary statistics
 - Complete tag inventory
 - Detection metrics
-
-## 📁 Expected Folder Structure
-```
-dean miller/
-├── Rx3/
-│   └── AR250721.csv (etc.)
-├── Rx10/
-│   └── AR250727.csv (etc.)
-└── reports/ (created automatically)
-```
+- Project configuration (JSON)
 
 ## ⏱️ Processing Time
 - Small dataset (<5,000 rows): ~2 seconds
@@ -56,8 +83,9 @@ dean miller/
 
 ## 🔍 View Results
 Open the HTML files in any web browser:
-- `reports/Rx3_analysis_report.html`
-- `reports/Rx10_analysis_report.html`
+- `reports/<receiver_name>_analysis_report.html` - Telemetry analysis
+- `reports/<receiver_name>_diagnostics.html` - Voltage/temperature graphs
+- `reports/project_config.json` - Processing configuration
 
 All charts are interactive - hover for details, zoom, pan, and export!
 
@@ -72,31 +100,31 @@ A: By frequency (±3 kHz tolerance) + code combination
 **Q: What's the date format in filenames?**
 A: ARYYMMDD (e.g., AR250721 = July 21, 2025)
 
-**Q: Can I process other receivers?**
-A: Yes! Create folders named Rx1, Rx2, etc. with same file format
+**Q: Can I use custom receiver names?**
+A: Yes! Any folder name works as long as it contains ARES/, ORI/, or DIAG/ subfolders
+
+**Q: What are ARES, ORI, and DIAG?**
+A: ARES = telemetry data, ORI = original/raw data, DIAG = system diagnostics (voltage, temperature)
 
 ## 🐛 Troubleshooting
 
 | Problem | Solution |
 |---------|----------|
-| No data in charts | Run all 3 steps in order |
+| Program hangs after folder creation | Check if menu is displayed, press 1-5 to continue |
+| No receivers found | Ensure folders contain ARES/, ORI/, or DIAG/ subfolders |
 | Date errors | Check filename format (ARYYMMDD) |
 | Missing charts | Ensure all dependencies installed |
 | Memory error | Process receivers separately |
 
 ## 📈 Sample Statistics
 
-**Typical Rx3 Output:**
-- 19,000+ detections
-- 300+ unique tags
-- Peak activity: 9 PM
-- 100% uptime
-
-**Typical Rx10 Output:**
-- 3,000+ detections  
-- 500+ unique tags
-- Peak activity: 8 PM
-- 100% uptime
+**Typical Output:**
+- 3,000-20,000+ detections per receiver
+- 300-600 unique tags identified
+- Peak activity: Evening hours (8-9 PM)
+- Voltage: 11.8-12.4V typical range
+- Temperature: 21-28°C typical range
+- 100% uptime common
 
 ---
-*Full documentation: See README.md*
+*Full documentation: See README.md and docs/UNIFIED_INGESTION_DESIGN.md*

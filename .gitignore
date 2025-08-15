@@ -1,0 +1,104 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+VENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Project specific
+# Processed data files (can be regenerated)
+*_combined.csv
+*_combined_filtered.csv
+*_processed.csv
+*_ares_processed.csv
+
+# Reports folder (generated output)
+reports/
+!reports/.gitkeep
+
+# Data folders (sensitive/large)
+data_folder/
+data/
+raw_data/
+
+# Receiver folders with raw data
+Rx*/
+Station_*/
+Tower_*/
+# But allow documentation about the structure
+!docs/example_structure/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+*.backup
+
+# Test files
+test_*.py
+test_*.html
+*.test.py
+*.test.html
+
+# Config files that might contain sensitive info
+project_config.json
+local_config.json
+*.local.json
+
+# System files
+Thumbs.db
+desktop.ini
+
+# Jupyter Notebooks (if used for testing)
+.ipynb_checkpoints/
+*.ipynb
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg

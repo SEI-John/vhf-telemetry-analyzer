@@ -1,5 +1,0 @@
-date,time,firmware,rxId,volume,gain,squelch,calibration,VFO,decoding,scanning,logging,serialOut,filtering,numAntennas,syncInterval,dwellTime,frequencies,decodeType,powerMatch,storeNoise,exclude,filterList
-2025-08-06,10:11:53.363,3.1.5,1,10,5,-125,-138,148.8,1,0,1,1,0,4,60,5,149.34/150.8,LOTEK4,10,0,0,25/26
-2025-08-06,10:12:06.680,3.1.5,1,10,5,-125,-138,148.8,1,0,1,1,0,4,60,5,149.34/150.8,LOTEK4,10,0,0,25/26
-2025-08-06,10:14:13.945,3.1.5,1,10,5,-125,-138,148.8,1,0,1,1,0,4,60,5,149.34/150.8,LOTEK4,10,0,0,25/26
-2025-08-06,10:14:58.131,3.1.5,1,10,5,-125,-138,148.8,1,0,1,1,0,4,60,5,149.34/150.8,LOTEK4,10,0,0,25/26
