@@ -34,28 +34,37 @@ pip install pandas numpy plotly
 
 ## File Structure
 ```
-dean miller/
+vhf-telemetry-analyzer/
 ├── README.md                      # This file
+├── CLAUDE.md                      # Claude Code instructions
+├── CHANGELOG.md                   # Project changelog
 ├── unified_telemetry_analyzer.py  # NEW: All-in-one interactive analyzer
 ├── telemetry_analyzer.py          # Main analysis tool (used by unified)
 ├── process_receiver_data.py       # Step 1: Concatenate daily files
 ├── filter_valid_data.py          # Step 2: Filter valid data
+├── process_receiver_with_diag.py  # Diagnostic data processor
 ├── verify_antenna_data.py        # Utility: Verify antenna distribution
 ├── docs/                          # Documentation folder
 │   ├── QUICK_START_GUIDE.md     # 3-step quick reference
 │   ├── TECHNICAL_DOCUMENTATION.md # Developer reference
 │   ├── PROJECT_DOCUMENTATION.md  # Original specifications
-│   └── PROJECT_SUMMARY.md        # Complete file inventory
-├── reports/                       # Generated reports (auto-created)
-│   ├── Rx3_analysis_report.html
-│   ├── Rx10_analysis_report.html
-│   └── ...
-├── Rx3/                           # Rx3 receiver data folder
-│   ├── AR250721.csv              # Daily CSV files (YYMMDD format)
-│   └── ...
-└── Rx10/                          # Rx10 receiver data folder
-    ├── AR250727.csv
-    └── ...
+│   ├── PROJECT_SUMMARY.md        # Complete file inventory
+│   ├── TELEMETRY_SYSTEM_FEATURES.md # Feature documentation
+│   └── UNIFIED_INGESTION_DESIGN.md  # System design docs
+└── data_folder/                   # Data storage (auto-created)
+    └── <project_name>/           # Your project folder
+        ├── reports/              # Generated analysis reports
+        │   ├── <receiver>_complete_report.html
+        │   ├── <receiver>_summary_stats.csv
+        │   └── ...
+        └── <receiver_name>/      # Receiver data folders
+            ├── ARES/            # Telemetry CSV files
+            │   ├── AR250721.csv # Daily files (ARYYMMDD.csv)
+            │   └── ...
+            ├── DIAG/            # Diagnostic files (optional)
+            │   ├── DG250721.CSV # Daily files (DGYYMMDD.CSV)
+            │   └── ...
+            └── ORI/             # Original data (optional)
 ```
 
 ## Usage
@@ -75,15 +84,16 @@ Features:
 - Handles both relative and absolute paths
 - Generates all reports in one session
 
-Expected folder structure:
+Expected data folder structure:
 ```
-your_project/
-├── <receiver_name>/      # Any folder name (e.g., Rx3, Station_A, Tower_5)
-│   ├── ARES/            # Telemetry CSV files
-│   ├── ORI/             # Original data (optional)
-│   └── DIAG/            # Diagnostics (voltage.csv, temperature.csv)
-└── <another_receiver>/   # Another receiver with any name
-    └── [same structure]
+data_folder/
+└── your_project/         # Project name you specify
+    ├── <receiver_name>/  # Any folder name (e.g., rx3, Station_A, Tower_5)
+    │   ├── ARES/        # Telemetry CSV files (AR*.csv)
+    │   ├── ORI/         # Original data (optional)
+    │   └── DIAG/        # Diagnostic files (DG*.CSV)
+    └── <another_receiver>/  # Another receiver with any name
+        └── [same structure]
 ```
 
 **Note:** Receiver folders can have ANY name - the system identifies them by the presence of ARES/, ORI/, or DIAG/ subfolders.
@@ -98,8 +108,8 @@ python process_receiver_data.py
 ```
 
 **Output:**
-- `Rx3_combined.csv` - All Rx3 data concatenated
-- `Rx10_combined.csv` - All Rx10 data concatenated
+- `<receiver>_combined.csv` - All receiver data concatenated
+- Creates combined CSV files for each receiver found
 
 ### Step 2: Filter Valid Data
 Removes invalid rows (where Protocol is null, 'N/a', or blank).
@@ -109,8 +119,8 @@ python filter_valid_data.py
 ```
 
 **Output:**
-- `Rx3_combined_filtered.csv` - Clean Rx3 data
-- `Rx10_combined_filtered.csv` - Clean Rx10 data
+- `<receiver>_combined_filtered.csv` - Clean receiver data
+- Filters out invalid protocol entries from combined files
 
 ### Step 3: Generate Analysis Reports
 Creates comprehensive HTML reports with visualizations.
@@ -119,10 +129,11 @@ Creates comprehensive HTML reports with visualizations.
 python telemetry_analyzer.py
 ```
 
-**Output in `reports/` folder:**
-- `{Receiver}_analysis_report.html` - Interactive HTML report
-- `{Receiver}_summary_stats.csv` - Statistical summary
-- `{Receiver}_tag_summary.csv` - Detailed tag information
+**Output in `data_folder/<project>/reports/` folder:**
+- `<receiver>_complete_report.html` - Interactive HTML report
+- `<receiver>_summary_stats.csv` - Statistical summary
+- `<receiver>_tag_summary.csv` - Detailed tag information
+- `<receiver>_ares_processed.csv` - Processed telemetry data
 
 ## Data Format
 
@@ -241,15 +252,15 @@ The HTML report includes 5 interactive charts:
 
 ## Example Output
 
-### Rx3 Receiver (Example)
-- **Period**: July 21-31, 2025
+### Example: rx3 Receiver
+- **Period**: July 21 - August 13, 2025
 - **Detections**: 19,363
 - **Unique Tags**: 344
 - **Peak Hour**: 21:00 (9 PM)
 - **Uptime**: 100%
 
-### Rx10 Receiver (Example)
-- **Period**: July 27 - August 10, 2025
+### Example: rx10 Receiver
+- **Period**: July 26 - August 12, 2025
 - **Detections**: 3,332
 - **Unique Tags**: 599
 - **Peak Hour**: 20:00 (8 PM)
@@ -276,10 +287,6 @@ Standalone script to verify antenna distribution in the data:
 python verify_antenna_data.py
 ```
 
-### Testing
-Test scripts are available for verification:
-- `test_plotly_debug.py` - Debugging visualization issues
-- `telemetry_analyzer_test_data.py` - Generate reports with synthetic data
 
 ## Future Enhancements
 - Real-time data processing
