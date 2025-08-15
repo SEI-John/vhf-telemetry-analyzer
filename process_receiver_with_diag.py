@@ -108,8 +108,35 @@ def process_diag_data(diag_folder, receiver_name, output_dir):
     return combined_diag
 
 def generate_diag_plots(diag_df, receiver_name, output_dir):
-    """Generate diagnostic plots for temperature and voltage"""
+    """Generate diagnostic plots for temperature and voltage with dropout detection"""
     print(f"  Generating DIAG visualizations for {receiver_name}...")
+    
+    # Sort by datetime to ensure proper gap detection
+    diag_df = diag_df.sort_values('datetime')
+    
+    # Detect dropouts (gaps > 10 minutes)
+    dropout_threshold = pd.Timedelta(minutes=10)
+    diag_df['time_diff'] = diag_df['datetime'].diff()
+    dropouts = []
+    
+    for idx in diag_df.index:
+        if pd.notna(diag_df.loc[idx, 'time_diff']) and diag_df.loc[idx, 'time_diff'] > dropout_threshold:
+            # Get the index position for iloc
+            idx_pos = diag_df.index.get_loc(idx)
+            dropout_start = diag_df['datetime'].iloc[idx_pos-1] if idx_pos > 0 else diag_df['datetime'].iloc[0]
+            dropout_end = diag_df.loc[idx, 'datetime']
+            dropout_duration = diag_df.loc[idx, 'time_diff']
+            dropouts.append({
+                'start': dropout_start,
+                'end': dropout_end,
+                'duration': dropout_duration,
+                'duration_str': str(dropout_duration).split('.')[0]
+            })
+    
+    if dropouts:
+        print(f"  Detected {len(dropouts)} dropout period(s):")
+        for i, dropout in enumerate(dropouts, 1):
+            print(f"    Dropout {i}: {dropout['start'].strftime('%Y-%m-%d %H:%M')} to {dropout['end'].strftime('%Y-%m-%d %H:%M')} ({dropout['duration_str']})")
     
     # Create subplot figure with 3 rows
     fig = make_subplots(
@@ -164,6 +191,57 @@ def generate_diag_plots(diag_df, receiver_name, output_dir):
         row=3, col=1
     )
     
+    # Add dropout shading to all subplots
+    if dropouts:
+        # Get y-axis ranges for shading
+        temp_min, temp_max = diag_df['Temp'].min(), diag_df['Temp'].max()
+        vin_min, vin_max = diag_df['Vin'].min(), diag_df['Vin'].max()
+        vmain_min, vmain_max = diag_df['Vmain'].min(), diag_df['Vmain'].max()
+        
+        # Add padding to shading
+        temp_padding = (temp_max - temp_min) * 0.1
+        vin_padding = (vin_max - vin_min) * 0.1
+        vmain_padding = (vmain_max - vmain_min) * 0.1
+        
+        for i, dropout in enumerate(dropouts):
+            # Add shaded regions to all three plots
+            for row, (y_min, y_max, padding) in enumerate([
+                (temp_min, temp_max, temp_padding),
+                (vin_min, vin_max, vin_padding),
+                (vmain_min, vmain_max, vmain_padding)
+            ], 1):
+                fig.add_shape(
+                    type="rect",
+                    x0=dropout['start'], x1=dropout['end'],
+                    y0=y_min - padding, y1=y_max + padding,
+                    fillcolor="red",
+                    opacity=0.15,
+                    layer="below",
+                    line_width=0,
+                    row=row, col=1
+                )
+            
+            # Add annotation for first few dropouts
+            if i < 3:  # Show annotations for first 3 dropouts to avoid clutter
+                fig.add_annotation(
+                    x=dropout['start'] + (dropout['end'] - dropout['start']) / 2,
+                    y=temp_max,
+                    text=f"Gap {i+1}<br>{dropout['duration_str']}",
+                    showarrow=True,
+                    arrowhead=2,
+                    arrowsize=1,
+                    arrowwidth=1,
+                    arrowcolor="red",
+                    ax=0,
+                    ay=-25,
+                    bgcolor="white",
+                    bordercolor="red",
+                    borderwidth=1,
+                    opacity=0.9,
+                    font=dict(size=9, color="red"),
+                    row=1, col=1
+                )
+    
     # Calculate statistics
     temp_mean = diag_df['Temp'].mean()
     temp_std = diag_df['Temp'].std()
@@ -176,6 +254,10 @@ def generate_diag_plots(diag_df, receiver_name, output_dir):
     temp_stats = f"μ={temp_mean:.1f}°C, σ={temp_std:.1f}°C, Range: {diag_df['Temp'].min():.1f}-{diag_df['Temp'].max():.1f}°C"
     vin_stats = f"μ={vin_mean:.2f}V, σ={vin_std:.3f}V, Range: {diag_df['Vin'].min():.2f}-{diag_df['Vin'].max():.2f}V"
     vmain_stats = f"μ={vmain_mean:.2f}V, σ={vmain_std:.3f}V, Range: {diag_df['Vmain'].min():.2f}-{diag_df['Vmain'].max():.2f}V"
+    
+    # Add dropout info to temperature stats
+    if dropouts:
+        temp_stats += f" | {len(dropouts)} gap(s)"
     
     # Update axes
     fig.update_yaxes(title_text="Temperature (°C)", row=1, col=1)
